@@ -11,6 +11,14 @@ builder.Services.AddDbContext<SchoolDbContext>(options =>
 
 var app = builder.Build();
 
+// FINAL ACTIVITY #3: apply migrations and seed sample data (only if the database is empty)
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<SchoolDbContext>();
+    db.Database.Migrate();
+    DbSeeder.Seed(db);
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");

@@ -11,13 +11,29 @@ public class CoursesController : Controller
     private readonly SchoolDbContext _context;
     public CoursesController(SchoolDbContext context) => _context = context;
 
-    public async Task<IActionResult> Index()
+    // FINAL ACTIVITY #3 - Part 1: Search & Department Filter
+    // GET: /Courses?searchString=ADET&departmentId=1
+    public async Task<IActionResult> Index(string? searchString, int? departmentId)
     {
-        var courses = await _context.Courses
+        var query = _context.Courses
             .Include(c => c.Department)
             .Include(c => c.Enrollments)
-            .ToListAsync();
-        return View(courses);
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(searchString))
+        {
+            query = query.Where(c => c.Title.Contains(searchString));
+        }
+
+        if (departmentId.HasValue)
+        {
+            query = query.Where(c => c.DepartmentId == departmentId.Value);
+        }
+
+        ViewBag.Departments = new SelectList(await _context.Departments.ToListAsync(), "Id", "Name", departmentId);
+        ViewBag.CurrentSearch = searchString;
+
+        return View(await query.ToListAsync());
     }
 
     public async Task<IActionResult> Create()
