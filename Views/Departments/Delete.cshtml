@@ -8,6 +8,8 @@
             <div class="card-body">
                 <p>Are you sure you want to delete <strong>@Model.Name</strong>?</p>
                 <form asp-action="Delete" method="post">
+                    @* FINAL ACTIVITY #3 - Part 3.2: Delete guard alert *@
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
                     <input type="hidden" asp-for="Id" />
                     <button type="submit" class="btn btn-danger">Confirm Delete</button>
                     <a asp-action="Index" class="btn btn-secondary">Cancel</a>
